@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Formulario de contacto</title>
+  <style>
+    body{font-family:system-ui,-apple-system,Arial;max-width:520px;margin:40px auto;padding:0 16px}
+    h1{margin:0 0 8px}
+    p{margin:0 0 18px;color:#555}
+    label{display:block;margin:12px 0 6px;font-weight:600}
+    input,textarea{width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;font-size:16px}
+    textarea{min-height:120px;resize:vertical}
+    button{margin-top:14px;width:100%;padding:12px;border:0;border-radius:12px;font-size:16px;cursor:pointer}
+    .ok{display:none;color:green;margin-top:12px}
+    .err{display:none;color:#b00020;margin-top:12px}
+  </style>
+</head>
+<body>
+  <h1>Contáctame</h1>
+  <p>Deja tus datos y te respondo pronto.</p>
+
+  <form id="leadForm">
+    <label>Nombre</label>
+    <input name="nombre" required />
+
+    <label>Email</label>
+    <input name="email" type="email" required />
+
+    <label>Mensaje</label>
+    <textarea name="mensaje" required></textarea>
+
+    <button type="submit">Enviar</button>
+  </form>
+
+  <div id="ok" class="ok">✅ Enviado. ¡Gracias!</div>
+  <div id="err" class="err">❌ No se pudo enviar. Intenta de nuevo.</div>
+
+  <script>
+    const WEBHOOK_URL = "https://fancy-forth-puts-viewed.trycloudflare.com/webhook/lead;
+
+    const form = document.getElementById("leadForm");
+    const ok = document.getElementById("ok");
+    const err = document.getElementById("err");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      ok.style.display = "none";
+      err.style.display = "none";
+
+      const data = Object.fromEntries(new FormData(form).entries());
+
+      try {
+        const res = await fetch(WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+
+        if (!res.ok) throw new Error("HTTP " + res.status);
+
+        ok.style.display = "block";
+        form.reset();
+      } catch (e2) {
+        err.style.display = "block";
+        console.error(e2);
+      }
+    });
+  </script>
+</body>
+</html>
